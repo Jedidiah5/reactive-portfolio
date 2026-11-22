@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/hackathons", "destination": "/hackathons.html" }
+    { "source": "/hackathons", "destination": "/hackathons.html" },
+    { "source": "/demo/:slug", "destination": "/demo/:slug/index.html" }
   ]
 }
