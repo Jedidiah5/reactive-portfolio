@@ -4,33 +4,33 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
 
-function placingClass(p) {
-  if (/winner/i.test(p || '')) return 'winner';
-  if (/finalist/i.test(p || '')) return 'finalist';
-  return '';
-}
-
 function renderFolder(p, i) {
-  const file = `FILE_${String(i + 1).padStart(2, '0')}`;
-  const hue = p.hue || '#ffe34d';
+  const file = p.file || `FILE_${String(i + 7).padStart(2, '0')}`;
+  const lines = String(p.short || p.title).split('\n');
+  const titleHtml = lines.map((ln) => `<span class="file-line">${esc(ln)}</span>`).join('');
+  const badge = p.badge
+    ? `<span class="file-badge">${esc(p.badge)}</span>`
+    : '';
+  const tilt = (i % 2 === 0 ? -1.2 : 1.4) + ((i % 5) - 2) * 0.35;
 
   return `
-    <button type="button" class="hack-folder" data-index="${i}" id="${esc(p.slug)}" style="--folder-dot:${esc(hue)}" aria-haspopup="dialog">
-      <span class="hack-folder-tab">${esc(file)}</span>
-      <span class="hack-folder-body">
-        <span class="hack-card-top">
-          <span class="hack-folder-title">${esc(p.title)}</span>
-          <span class="hack-placing ${placingClass(p.placing)}">${esc(p.placing || 'Built')}</span>
+    <button type="button" class="file-folder" data-index="${i}" id="${esc(p.slug)}"
+      style="--hue:${esc(p.hue || '#ffe34d')}; --tilt:${tilt}deg" aria-haspopup="dialog">
+      <span class="file-tab" aria-hidden="true"></span>
+      <span class="file-face">
+        ${badge}
+        <span class="file-dot" aria-hidden="true"></span>
+        <span class="file-label">
+          <span class="file-title">${titleHtml}</span>
+          <span class="file-id">${esc(file)}</span>
         </span>
-        <span class="hack-meta">${esc(p.event || '')}${p.dateLabel || p.date ? ` ∗ ${esc(p.dateLabel || p.date)}` : ''}</span>
-        <span class="hack-open-hint">∗ tap to open the sheet ∗</span>
       </span>
     </button>`;
 }
 
 function fillSheet(p, i) {
-  const file = `FILE_${String(i + 1).padStart(2, '0')}`;
-  document.getElementById('sheet-name').textContent = `${file} — ${p.placing || 'BUILD'}`;
+  const file = p.file || `FILE_${String(i + 7).padStart(2, '0')}`;
+  document.getElementById('sheet-name').textContent = `${file} — ${p.status || p.placing || 'BUILD'}`;
   document.getElementById('sheet-title').textContent = p.title;
   const typeEl = document.getElementById('sheet-type');
   typeEl.textContent = p.type ? `Type: ${p.type}` : '';
@@ -56,7 +56,7 @@ list.innerHTML = MORE_BUILDS.map(renderFolder).join('');
 
 const sub = document.querySelector('.hack-sub');
 if (sub) {
-  sub.textContent = `${MORE_BUILDS.length} more builds · tap a folder to open the sheet ∗`;
+  sub.textContent = '∗ tap a folder to open it ∗';
 }
 
 const sheetEl = document.getElementById('hack-sheet');
@@ -76,7 +76,7 @@ function closeSheet() {
 }
 
 list.addEventListener('click', (e) => {
-  const btn = e.target.closest('.hack-folder');
+  const btn = e.target.closest('.file-folder');
   if (!btn) return;
   openSheet(Number(btn.dataset.index));
 });
