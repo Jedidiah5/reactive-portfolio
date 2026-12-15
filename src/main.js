@@ -5,6 +5,7 @@ import {
 } from './wall-store.js';
 import { startTracking, stopTracking, trackSection, trackProject, trackNote } from './analytics.js';
 import { createStats } from './stats.js';
+import { FOLDER_PROJECTS as PROJECTS, MORE_BUILDS } from './projects.js';
 import { inject } from '@vercel/analytics';
 
 inject();
@@ -23,116 +24,6 @@ const NUM_SECTIONS = 5;
 const HL = 0xffd400;      // highlighter yellow
 const PAPER = 0xf4f1e8;   // paper background
 const INK = 0x2b2b2b;     // graphite
-
-/* ---------------- project data (content spec, strongest first) -------- */
-const PROJECTS = [
-  {
-    slug: 'cheerz',
-    file: 'FILE_01',
-    title: 'Cheerz',
-    short: 'CHEERZ',
-    badge: '★ FLAGSHIP',
-    status: 'LIVE',
-    goal: 'AI-powered real-time multiplayer quiz platform — an AI generates questions on any topic and players compete live, with coin-based monetisation and a £2.99/month pass.',
-    role: 'Role: sole builder — from real-time game sync to Stripe payments; launched via a TikTok Live cash-prize event.',
-    impact: '200+ visitors and paying customers within days of launch; now just under 100 users.',
-    stack: ['Next.js', 'TypeScript', 'Firebase', 'Gemini API', 'Stripe', 'Vercel'],
-    links: [{ label: 'LIVE ↗', url: 'https://cheerz.fyi/' }],
-    hue: '#ffe34d',
-  },
-  {
-    slug: 'happy-borough',
-    file: 'FILE_02',
-    title: 'HappyBorough London',
-    short: 'HAPPY\nBOROUGH',
-    badge: '★ WINNER',
-    status: 'LIVE',
-    goal: "Ranks London's 33 boroughs by what matters to you — safety, green space, transport, well-being, housing access and affordability — using ONS, IMD 2025, GLA rent and live UK Police data.",
-    role: 'Role: joined Nash and Faris mid-build and redesigned the front end in Three.js — each borough is a 3D tower whose height reflects your priorities, sliders re-rank the city instantly in the browser, and detail cards show the underlying data with estimated values clearly flagged.',
-    impact: 'Winner — House London #2.',
-    stack: ['Three.js', 'JavaScript', 'Python', 'Open data'],
-    links: [
-      { label: 'LIVE ↗', url: 'https://happy-borough.vercel.app/' },
-      { label: 'CODE ↗', url: 'https://github.com/Jedidiah5/Happy_borough' },
-    ],
-    hue: '#8fe3cf',
-  },
-  {
-    slug: 'kira',
-    file: 'FILE_03',
-    title: 'Kira',
-    short: 'KIRA',
-    badge: '★ FRONTLINE',
-    status: 'HACKATHON BUILD',
-    goal: 'Missed-call attack warning system for rural northwest Nigeria — a community alert network for areas where most people have no smartphone and no reliable data.',
-    role: 'Role: sole builder. A missed call to a local number triggers the alert; Claude classifies and clusters reports; responders see live incidents on a map.',
-    impact: 'Built solo in 48 hours at Frontline London, a defence and humanitarian hackathon.',
-    stack: ['Next.js 15', 'TypeScript', 'Supabase', 'Twilio', 'Claude API', 'MapLibre GL', 'Vercel'],
-    links: [
-      { label: 'LIVE ↗', url: 'https://kira-steel.vercel.app' },
-      { label: 'CODE ↗', url: 'https://github.com/Jedidiah5/Frontline-Hack' },
-    ],
-    hue: '#b9f18d',
-  },
-  {
-    slug: 'zonein',
-    file: 'FILE_04',
-    title: 'ZoneIn',
-    short: 'ZONE\nIN',
-    badge: '★ VALIDATED',
-    status: 'LIVE PROTOTYPE',
-    goal: 'AI zone intelligence for London gig drivers — recommends high-demand zones using AI and live data, with a map interface and a paywall.',
-    role: 'Role: sole builder. Validated before a line of code was written: 41 in-person interviews with London drivers.',
-    impact: '37 of 41 drivers said they\'d pay.',
-    stack: ['Next.js', 'TypeScript', 'Tailwind', 'Gemini API', 'MapLibre GL JS', 'Stripe'],
-    links: [{ label: 'LIVE ↗', url: 'https://zone-in-cyan.vercel.app' }],
-    hue: '#9ad7ff',
-  },
-  {
-    slug: 'urban-lens',
-    file: 'FILE_05',
-    title: 'Urban Lens',
-    short: 'URBAN\nLENS',
-    badge: '★ 2ND PLACE',
-    status: 'COMPLETE',
-    goal: 'Interactive 3D globe visualising sentiment differences between Gemini and Perplexity across 60 cities, with a Claude-powered chat panel for interrogating model bias city by city.',
-    role: 'Role: front end, globe visualisation and Claude analysis panel — team of three; teammates handled the NLP pipeline in Python.',
-    impact: '2nd place — Middlesex MSc Data Science Hackathon 2026.',
-    stack: ['Next.js', 'Tailwind', 'Recharts', 'Claude API', 'Python'],
-    links: [
-      { label: 'LIVE ↗', url: 'https://treepy-taupe.vercel.app/' },
-      { label: 'CODE ↗', url: 'https://github.com/Jedidiah5/middlesexHackathon' },
-    ],
-    hue: '#ffb7c5',
-  },
-  {
-    slug: 'loop-house',
-    file: 'FILE_06',
-    title: 'Loop House',
-    short: 'LOOP\nHOUSE',
-    status: 'HACKATHON BUILD',
-    goal: 'A world-model time loop you can walk through — a building generated from a single anchor frame that rebuilds itself and resets every 60 seconds while the player keeps their memory of the previous loop.',
-    role: 'Role: sole builder at Worlds London, a world-models hackathon, on the Reactor model.',
-    stack: ['Reactor', 'Next.js', 'TypeScript', 'Vercel'],
-    links: [{ label: 'LIVE ↗', url: 'https://timeloop-teal.vercel.app' }],
-    hue: '#cba6f7',
-  },
-  {
-    slug: 'torque',
-    file: 'FILE_07',
-    title: 'Torque',
-    short: 'TORQUE',
-    status: 'HACKATHON BUILD',
-    goal: 'BattleBots match predictor built by directing an AI coding agent — predicts outcomes from scraped fight history, with a 3D bot viewer and reasoning for each call.',
-    role: 'Role: prompt engineer at the Bright Data #battlebotsdev hack at Civo Navigate — specified the architecture and drove Claude Code through implementation.',
-    stack: ['Next.js', 'Gemini API', 'React Three Fiber', 'Bright Data'],
-    links: [
-      { label: 'LIVE ↗', url: 'https://battle-bots-hackathon-jet.vercel.app' },
-      { label: 'CODE ↗', url: 'https://github.com/Jedidiah5/Battle-bots-hackathon' },
-    ],
-    hue: '#ffd9a0',
-  },
-];
 
 /* ---------------- renderer / scene / camera ---------------- */
 // alpha canvas: the CSS graph-paper background shows through behind the 3D
@@ -482,11 +373,11 @@ function layoutFolders() {
       const row = Math.floor(i / 2);
       const alone = i === n - 1 && n % 2 === 1;
       const x = alone ? 0 : (i % 2 === 0 ? -colX : colX);
-      f.position.set(x, 2.5 - row * rowGap, 0);
+      f.position.set(x, 2.85 - row * rowGap, 0);
       f.scale.setScalar(folderScale);
     });
   } else {
-    // two rows, the top one takes the extra folder; each row is centred
+    // two rows, centred; nudged up to leave room for the more-builds strip
     const topCount = Math.ceil(n / 2);
     const spacing = 4.3;
     const spanHalf = ((topCount - 1) * spacing) / 2 + 2.0;
@@ -496,7 +387,7 @@ function layoutFolders() {
       const count = top ? topCount : n - topCount;
       const idx = top ? i : i - topCount;
       const x = (idx - (count - 1) / 2) * spacing * folderScale;
-      f.position.set(x, top ? 1.1 : -1.9, 0);
+      f.position.set(x, top ? 1.55 : -1.35, 0);
       f.scale.setScalar(folderScale);
     });
   }
@@ -1142,15 +1033,20 @@ function openModal(i) {
   const p = PROJECTS[i];
   document.getElementById('modal-name').textContent = `${p.file} — ${p.status}`;
   document.getElementById('modal-title').textContent = p.title;
+  const typeEl = document.getElementById('modal-type');
+  if (typeEl) {
+    typeEl.textContent = p.type ? `Type: ${p.type}` : '';
+    typeEl.style.display = p.type ? '' : 'none';
+  }
   document.getElementById('modal-goal').textContent = p.goal;
   document.getElementById('modal-role').textContent = p.role;
   const impactEl = document.getElementById('modal-impact');
   impactEl.textContent = p.impact ? `∗ ${p.impact}` : '';
   impactEl.style.display = p.impact ? '' : 'none';
   document.getElementById('modal-stack').innerHTML =
-    p.stack.map((s) => `<span>${s}</span>`).join('');
+    (p.stack || []).filter(Boolean).map((s) => `<span>${s}</span>`).join('');
   document.getElementById('modal-links').innerHTML =
-    p.links.map((l) => `<a class="paper-btn" href="${l.url}" target="_blank" rel="noreferrer" data-track="${p.slug}:${l.label.replace(/[^A-Za-z]/g, '').toLowerCase()}">${l.label}</a>`).join('');
+    (p.links || []).map((l) => `<a class="paper-btn" href="${l.url}" target="_blank" rel="noreferrer" data-track="${p.slug}:${l.label.replace(/[^A-Za-z]/g, '').toLowerCase()}">${l.label}</a>`).join('');
   document.getElementById('modal-index').textContent = `${i + 1} / ${PROJECTS.length}`;
   const shot = document.getElementById('modal-shot');
   shot.innerHTML = shotPlaceholder(p);
@@ -1161,6 +1057,30 @@ function openModal(i) {
   modalEl.classList.remove('hidden');
   modalOpen = true;
   trackProject(p.slug);
+}
+
+/* ---------- more hackathon builds (compact list under folders) ---------- */
+{
+  const list = document.getElementById('more-builds-list');
+  if (list) {
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+    list.innerHTML = MORE_BUILDS.map((p) => {
+      const href = p.links?.[0]?.url;
+      const name = href
+        ? `<a href="${esc(href)}" target="_blank" rel="noreferrer">${esc(p.title)}</a>`
+        : esc(p.title);
+      const place = p.placing && /finalist|winner/i.test(p.placing)
+        ? ` <span class="more-place">${esc(p.placing)}</span>`
+        : '';
+      return `<li>
+        <span class="more-name">${name}${place}</span>
+        <span class="more-line">${esc(p.line || p.built || '')}</span>
+        <span class="more-event">${esc(p.event || '')}</span>
+      </li>`;
+    }).join('');
+  }
 }
 function closeModal() {
   modalEl.classList.add('hidden');

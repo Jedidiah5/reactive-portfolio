@@ -5,7 +5,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
 ));
 
 function placingClass(p) {
-  return /winner/i.test(p || '') ? 'winner' : '';
+  if (/winner/i.test(p || '')) return 'winner';
+  if (/finalist/i.test(p || '')) return 'finalist';
+  return '';
 }
 
 function renderCard(p) {
