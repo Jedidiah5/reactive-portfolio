@@ -5,7 +5,7 @@ import {
 } from './wall-store.js';
 import { startTracking, stopTracking, trackSection, trackProject, trackNote } from './analytics.js';
 import { createStats } from './stats.js';
-import { FOLDER_PROJECTS as PROJECTS, MORE_BUILDS } from './projects.js';
+import { FOLDER_PROJECTS as PROJECTS } from './projects.js';
 import { inject } from '@vercel/analytics';
 
 inject();
@@ -373,11 +373,11 @@ function layoutFolders() {
       const row = Math.floor(i / 2);
       const alone = i === n - 1 && n % 2 === 1;
       const x = alone ? 0 : (i % 2 === 0 ? -colX : colX);
-      f.position.set(x, 2.85 - row * rowGap, 0);
+      f.position.set(x, 2.5 - row * rowGap, 0);
       f.scale.setScalar(folderScale);
     });
   } else {
-    // two rows, centred; nudged up to leave room for the more-builds strip
+    // two rows, centred
     const topCount = Math.ceil(n / 2);
     const spacing = 4.3;
     const spanHalf = ((topCount - 1) * spacing) / 2 + 2.0;
@@ -387,7 +387,7 @@ function layoutFolders() {
       const count = top ? topCount : n - topCount;
       const idx = top ? i : i - topCount;
       const x = (idx - (count - 1) / 2) * spacing * folderScale;
-      f.position.set(x, top ? 1.55 : -1.35, 0);
+      f.position.set(x, top ? 1.1 : -1.9, 0);
       f.scale.setScalar(folderScale);
     });
   }
@@ -1059,29 +1059,6 @@ function openModal(i) {
   trackProject(p.slug);
 }
 
-/* ---------- more hackathon builds (compact list under folders) ---------- */
-{
-  const list = document.getElementById('more-builds-list');
-  if (list) {
-    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
-      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-    ));
-    list.innerHTML = MORE_BUILDS.map((p) => {
-      const href = p.links?.[0]?.url;
-      const name = href
-        ? `<a href="${esc(href)}" target="_blank" rel="noreferrer">${esc(p.title)}</a>`
-        : esc(p.title);
-      const place = p.placing && /finalist|winner/i.test(p.placing)
-        ? ` <span class="more-place">${esc(p.placing)}</span>`
-        : '';
-      return `<li>
-        <span class="more-name">${name}${place}</span>
-        <span class="more-line">${esc(p.line || p.built || '')}</span>
-        <span class="more-event">${esc(p.event || '')}</span>
-      </li>`;
-    }).join('');
-  }
-}
 function closeModal() {
   modalEl.classList.add('hidden');
   modalOpen = false;
