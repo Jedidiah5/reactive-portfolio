@@ -913,15 +913,40 @@ body {
 }
 
 /* ---------- more projects archive (folder files) ---------- */
+html:has(body.hack-page),
 body.hack-page {
-  overflow: auto;
-  height: auto;
+  overflow: auto !important;
+  height: auto !important;
   min-height: 100%;
+  overscroll-behavior: auto;
+  touch-action: auto;
+}
+body.hack-page .topnav {
+  position: sticky;
+  top: 0;
+  background: rgba(244, 241, 232, 0.92);
+  backdrop-filter: blur(6px);
+}
+body.hack-page .navlinks a.nav-link {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: var(--paper2);
+  border: 2px solid var(--ink);
+  border-radius: 6px 10px 7px 9px / 9px 7px 10px 6px;
+  padding: 0.32rem 0.6rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+body.hack-page .navlinks a.nav-link.active,
+body.hack-page .navlinks a.nav-link:hover {
+  background: var(--hl);
 }
 .hack-wrap {
   max-width: 860px;
   margin: 0 auto;
-  padding: 5.5rem 1.2rem 3rem;
+  padding: 1.2rem 1.2rem 3rem;
 }
 .hack-hero h1 {
   font-family: var(--font-sketch);
@@ -937,11 +962,25 @@ body.hack-page {
   font-size: 1.15rem;
   margin-bottom: 1.6rem;
 }
-.hack-list { display: flex; flex-direction: column; gap: 1.35rem; }
+.hack-list { display: flex; flex-direction: column; gap: 1.1rem; }
 .hack-folder {
   --folder-dot: #ffe34d;
   position: relative;
   padding-top: 1.05rem;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  display: block;
+  transition: transform 0.12s;
+}
+.hack-folder:hover { transform: translateY(-2px) rotate(-0.3deg); }
+.hack-folder:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
 }
 .hack-folder-tab {
   position: absolute;
@@ -967,7 +1006,7 @@ body.hack-page {
   border: 2px solid var(--ink);
   border-radius: 4px 14px 10px 12px / 12px 8px 14px 8px;
   box-shadow: 5px 5px 0 rgba(43, 43, 43, 0.45);
-  padding: 1.15rem 1.15rem 1.2rem 1.2rem;
+  padding: 1rem 1.15rem 1.05rem 1.2rem;
 }
 .hack-folder-body::after {
   content: "";
@@ -987,12 +1026,20 @@ body.hack-page {
   align-items: baseline;
   padding-right: 1.4rem;
 }
+.hack-folder-title,
 .hack-card-top h2 {
   font-family: var(--font-sketch);
-  font-size: 1.55rem;
+  font-size: 1.45rem;
+  font-weight: 700;
   background: linear-gradient(180deg, transparent 58%, rgba(255,227,77,0.85) 58%, rgba(255,227,77,0.85) 92%, transparent 92%);
   padding: 0 0.12em;
   display: inline;
+}
+.hack-open-hint {
+  font-family: var(--font-note);
+  font-size: 0.95rem;
+  color: #5a4010;
+  margin-top: 0.45rem;
 }
 .hack-placing {
   font-family: var(--font-clean);

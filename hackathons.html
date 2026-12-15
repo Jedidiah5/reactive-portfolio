@@ -44,6 +44,30 @@
     <p class="hack-foot">WRITER: JEDIDIAH (ENESI) ONOTU ∗ PRODUCT ENGINEER ∗ LONDON</p>
   </main>
 
+  <div id="hack-sheet" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="window ui-block">
+      <div class="window-bar">
+        <span class="window-dots"><i></i><i></i><i></i></span>
+        <span class="window-name" id="sheet-name">FILE_01</span>
+        <button class="window-close" id="sheet-close" aria-label="close">✕</button>
+      </div>
+      <div class="window-body ui-scroll">
+        <h3 class="modal-title" id="sheet-title"></h3>
+        <p class="modal-type" id="sheet-type"></p>
+        <p class="hack-meta" id="sheet-meta"></p>
+        <p class="modal-goal" id="sheet-goal"></p>
+        <p class="modal-role" id="sheet-role"></p>
+        <div class="modal-stack" id="sheet-stack"></div>
+        <div class="modal-links" id="sheet-links"></div>
+      </div>
+      <div class="window-foot">
+        <button id="sheet-prev" class="paper-btn">◀ PREV</button>
+        <span id="sheet-index"></span>
+        <button id="sheet-next" class="paper-btn">NEXT ▶</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="/src/hackathons.js"></script>
 </body>
 </html>

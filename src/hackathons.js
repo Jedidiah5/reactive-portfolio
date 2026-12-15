@@ -11,37 +11,44 @@ function placingClass(p) {
 }
 
 function renderFolder(p, i) {
-  const aka = p.aka ? ` <span class="hack-todo">(also ${esc(p.aka)})</span>` : '';
-  const type = p.type ? `<p class="hack-type">Type: ${esc(p.type)}</p>` : '';
-  const role = p.role ? `<p class="hack-role">${esc(p.role)}</p>` : '';
-  const links = (p.links || []).length
-    ? p.links.map((l) =>
-      `<a class="paper-btn" href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)}</a>`
-    ).join('')
-    : '';
-  const stack = (p.stack || [])
-    .filter((s) => s && s !== 'TODO')
-    .map((s) => `<span>${esc(s)}</span>`)
-    .join('');
   const file = `FILE_${String(i + 1).padStart(2, '0')}`;
   const hue = p.hue || '#ffe34d';
 
   return `
-    <article class="hack-folder" id="${esc(p.slug)}" style="--folder-dot:${esc(hue)}">
-      <div class="hack-folder-tab">${esc(file)}</div>
-      <div class="hack-folder-body">
-        <div class="hack-card-top">
-          <h2>${esc(p.title)}${aka}</h2>
+    <button type="button" class="hack-folder" data-index="${i}" id="${esc(p.slug)}" style="--folder-dot:${esc(hue)}" aria-haspopup="dialog">
+      <span class="hack-folder-tab">${esc(file)}</span>
+      <span class="hack-folder-body">
+        <span class="hack-card-top">
+          <span class="hack-folder-title">${esc(p.title)}</span>
           <span class="hack-placing ${placingClass(p.placing)}">${esc(p.placing || 'Built')}</span>
-        </div>
-        <p class="hack-meta">${esc(p.event || '')}${p.dateLabel || p.date ? ` ∗ ${esc(p.dateLabel || p.date)}` : ''}</p>
-        ${type}
-        <p class="hack-built">${esc(p.line || p.built || p.goal || '')}</p>
-        ${role}
-        ${stack ? `<div class="hack-stack">${stack}</div>` : ''}
-        ${links ? `<div class="hack-links">${links}</div>` : ''}
-      </div>
-    </article>`;
+        </span>
+        <span class="hack-meta">${esc(p.event || '')}${p.dateLabel || p.date ? ` ∗ ${esc(p.dateLabel || p.date)}` : ''}</span>
+        <span class="hack-open-hint">∗ tap to open the sheet ∗</span>
+      </span>
+    </button>`;
+}
+
+function fillSheet(p, i) {
+  const file = `FILE_${String(i + 1).padStart(2, '0')}`;
+  document.getElementById('sheet-name').textContent = `${file} — ${p.placing || 'BUILD'}`;
+  document.getElementById('sheet-title').textContent = p.title;
+  const typeEl = document.getElementById('sheet-type');
+  typeEl.textContent = p.type ? `Type: ${p.type}` : '';
+  typeEl.hidden = !p.type;
+  document.getElementById('sheet-meta').textContent =
+    [p.event, p.dateLabel || p.date].filter(Boolean).join(' ∗ ');
+  document.getElementById('sheet-goal').textContent = p.line || p.built || p.goal || '';
+  document.getElementById('sheet-role').textContent = p.role || '';
+  document.getElementById('sheet-role').hidden = !p.role;
+  const stack = (p.stack || []).filter((s) => s && s !== 'TODO');
+  document.getElementById('sheet-stack').innerHTML = stack.map((s) => `<span>${esc(s)}</span>`).join('');
+  document.getElementById('sheet-stack').hidden = !stack.length;
+  const links = p.links || [];
+  document.getElementById('sheet-links').innerHTML = links.map((l) =>
+    `<a class="paper-btn" href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)}</a>`
+  ).join('');
+  document.getElementById('sheet-links').hidden = !links.length;
+  document.getElementById('sheet-index').textContent = `${i + 1} / ${MORE_BUILDS.length}`;
 }
 
 const list = document.getElementById('hack-list');
@@ -49,5 +56,44 @@ list.innerHTML = MORE_BUILDS.map(renderFolder).join('');
 
 const sub = document.querySelector('.hack-sub');
 if (sub) {
-  sub.textContent = `${MORE_BUILDS.length} more builds · tap a folder for the details · winners, finalists, and solo ships.`;
+  sub.textContent = `${MORE_BUILDS.length} more builds · tap a folder to open the sheet ∗`;
 }
+
+const sheetEl = document.getElementById('hack-sheet');
+let current = 0;
+
+function openSheet(i) {
+  current = i;
+  fillSheet(MORE_BUILDS[i], i);
+  sheetEl.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('sheet-close').focus();
+}
+
+function closeSheet() {
+  sheetEl.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+list.addEventListener('click', (e) => {
+  const btn = e.target.closest('.hack-folder');
+  if (!btn) return;
+  openSheet(Number(btn.dataset.index));
+});
+
+document.getElementById('sheet-close').addEventListener('click', closeSheet);
+document.getElementById('sheet-prev').addEventListener('click', () => {
+  openSheet((current - 1 + MORE_BUILDS.length) % MORE_BUILDS.length);
+});
+document.getElementById('sheet-next').addEventListener('click', () => {
+  openSheet((current + 1) % MORE_BUILDS.length);
+});
+sheetEl.addEventListener('click', (e) => {
+  if (e.target === sheetEl) closeSheet();
+});
+document.addEventListener('keydown', (e) => {
+  if (sheetEl.classList.contains('hidden')) return;
+  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'ArrowLeft') openSheet((current - 1 + MORE_BUILDS.length) % MORE_BUILDS.length);
+  if (e.key === 'ArrowRight') openSheet((current + 1) % MORE_BUILDS.length);
+});
